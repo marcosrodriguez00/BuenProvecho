@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
+  <title>Bitácora de Lugares</title>
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Bitácora">
+  <meta name="theme-color" content="#0b0f14">
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header>
+    <div class="bar">
+      <div class="title">📍 Bitácora de Lugares</div>
+      <div class="search">
+        <input id="q" inputmode="search" placeholder="Buscar por nombre, estilo o tags..." />
+        <button class="btn ghost small" id="btnExport" aria-label="Exportar">Exportar</button>
+        <label class="btn ghost small" for="importFile" role="button">Importar</label>
+        <input type="file" id="importFile" accept=".json" hidden />
+      </div>
+    </div>
+  </header>
+
+  <div class="wrap viewport">
+    <div id="list"></div>
+  </div>
+
+  <button class="btn fab" id="fab" title="Agregar" aria-label="Agregar">＋</button>
+
+  <dialog id="dlg">
+    <form id="form">
+      <div class="sheet">
+        <h3 id="formTitle">Nueva reseña</h3>
+    
+        <!-- BLOQUE 1: Obligatorios -->
+        <div class="two">
+          <div class="fg">
+            <label>Nombre del lugar*</label>
+            <input id="f_name" required />
+          </div>
+          <div class="fg">
+            <label>Tipo de lugar (principal)*</label>
+            <select id="f_placeType" required>
+              <option value="">Seleccionar…</option>
+              <option>Cafetería</option>
+              <option>Bar</option>
+              <option>Comida rápida</option>
+              <option>Restaurante</option>
+              <option>Bodegón</option>
+              <option>Parrilla</option>
+              <option>Pizzería</option>
+              <option>Sushi bar</option>
+              <option>Food truck</option>
+              <option>Heladería</option>
+              <option>Panadería / Pastelería</option>
+              <option>Mercado / Patio de comidas</option>
+              <option>Wine bar</option>
+              <option>Alta cocina</option>
+            </select>
+          </div>
+        </div>
+    
+        <div class="two">
+          <div class="fg">
+            <label>Estilo / Cocina*</label>
+            <input id="f_style" required placeholder="Comida italiana, Sushi omakase, Parrilla porteña…" />
+          </div>
+          <div class="fg">
+            <label>Calificación*</label>
+            <div class="row rating-row">
+              <button class="btn ghost small emoji-pick" type="button" id="btnEmojiPick" title="Elegir emoji">⭐️</button>
+              <div class="rating-dots" id="ratingDots" aria-label="Calificación (0 a 8)"></div>
+              <span class="rating-num" id="ratingNum">(0)</span>
+            </div>
+            <div class="hint">Tocá para elegir de 0 a 8. Con el botón elegís el emoji.</div>
+          </div>
+        </div>
+    
+        <div class="fg">
+          <label>Precio ($ a $$$$)*</label>
+          <div class="price-row" id="priceRow">
+            <button type="button" class="price-btn" data-val="1">$</button>
+            <button type="button" class="price-btn" data-val="2">$$</button>
+            <button type="button" class="price-btn" data-val="3">$$$</button>
+            <button type="button" class="price-btn" data-val="4">$$$$</button>
+          </div>
+          <div class="hint">Seleccioná 1 (económico) a 4 (caro).</div>
+        </div>
+    
+        <!-- BLOQUE 2: Nuevos campos opcionales -->
+        <div class="fg">
+          <label>Tipo de salida</label>
+          <select id="f_outingType">
+            <option value="">Seleccionar…</option>
+            <option>Para ir solo</option>
+            <option>Con pocos amigos</option>
+            <option>Con muchos amigos</option>
+            <option>Primera cita casual</option>
+            <option>Primera cita romántica</option>
+            <option>Aniversario romántico</option>
+            <option>Salida familiar</option>
+            <option>After office</option>
+            <option>Celebración especial</option>
+          </select>
+        </div>
+    
+        <div class="fg">
+          <label>Estética</label>
+          <input id="f_aesthetic" placeholder="Ej: Moderna, clásica, rústica, temática..." />
+          <div class="hint">Podés describir y luego puntuar visualmente.</div>
+        </div>
+    
+        <div class="fg">
+          <label>Momentos del día</label>
+          <div class="row" id="f_mealTimes">
+            <label><input type="checkbox" value="Desayuno"> Desayuno</label>
+            <label><input type="checkbox" value="Almuerzo"> Almuerzo</label>
+            <label><input type="checkbox" value="Merienda"> Merienda</label>
+            <label><input type="checkbox" value="Cena"> Cena</label>
+            <label><input type="checkbox" value="Comida al paso"> Comida al paso</label>
+          </div>
+        </div>
+    
+        <!-- Otros campos originales -->
+        <div class="two">
+          <div class="fg">
+            <label>Fecha de visita</label>
+            <input id="f_date" type="datetime-local" />
+          </div>
+          <div class="fg">
+            <label>Ubicación (Google Maps)</label>
+            <div class="row" style="gap:8px; flex-wrap:wrap">
+              <input id="f_location" placeholder="Pegá la URL de Google Maps o 'lat,lon'…" style="flex:1; min-width:220px" />
+              <button class="btn ghost small" type="button" id="btnOpenMaps">🌐 Abrir Maps</button>
+            </div>
+          </div>
+        </div>
+    
+        <div class="fg">
+          <label>Tags (separados por coma)</label>
+          <input id="f_tags" placeholder="pan de la casa, menú degustación, barra, natural wine…" />
+        </div>
+    
+        <div class="fg">
+          <label>Opinión Personal</label>
+          <textarea id="f_notes" placeholder="¿Qué te sorprendió? ¿Repetirías? ¿Plato estrella? ¿Servicio/ritmo?"></textarea>
+        </div>
+    
+        <div id="formError" class="form-error" role="alert" aria-live="polite"></div>
+    
+        <div class="toolbar">
+          <span class="pill small">ID: <span id="f_id">nuevo</span></span>
+          <span class="pill small">Estado: <span id="f_status">borrador</span></span>
+          <button class="btn warn small" type="button" id="btnClear">Limpiar</button>
+        </div>
+      </div>
+    
+      <div class="actions">
+        <button class="btn ghost" type="button" id="btnCancel">Cancelar</button>
+        <button class="btn" id="btnSave" type="submit">Guardar</button>
+      </div>
+    </form>    
+  </dialog>
+
+  <!-- Picker de Emojis (teclado) -->
+  <dialog id="dlgEmoji">
+    <div class="emoji-sheet">
+      <div class="emoji-bar">
+        <strong>Elegir emoji de calificación</strong>
+        <button type="button" class="btn ghost small" id="btnEmojiClose">Cerrar</button>
+      </div>
+
+      <div class="emoji-tools">
+        <input id="emojiSearch" placeholder="Buscar: pizza, sushi, pasta..." />
+        <div class="hint">Tocá un emoji para usarlo en la calificación.</div>
+      </div>
+
+      <div id="emojiGrid" class="emoji-grid" aria-label="Teclado de emojis"></div>
+    </div>
+  </dialog>
+
+  <script src="app.js"></script>
+</body>
+</html>
